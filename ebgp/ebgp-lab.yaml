@@ -1,0 +1,66 @@
+name: ebgp-lab
+
+topology:
+  nodes:
+    # --- Router Nodes ---
+    r1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.5.0
+      group: routers
+      binds:
+        - configs/r1/daemons:/etc/frr/daemons
+        - configs/r1/frr.conf:/etc/frr/frr.conf
+
+    r2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.5.0
+      group: routers
+      binds:
+        - configs/r2/daemons:/etc/frr/daemons
+        - configs/r2/frr.conf:/etc/frr/frr.conf
+
+    r3:
+      kind: linux
+      image: quay.io/frrouting/frr:10.5.0
+      group: routers
+      binds:
+        - configs/r3/daemons:/etc/frr/daemons
+        - configs/r3/frr.conf:/etc/frr/frr.conf
+
+    # --- Monitoring Stack ---
+    prometheus:
+      kind: linux
+      image: prom/prometheus:latest
+      user: 65534:65534
+      binds:
+        - prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      ports:
+        - "9090:9090"
+      cmd: --config.file=/etc/prometheus/prometheus.yaml
+
+    grafana:
+      kind: linux
+      image: grafana/grafana:latest
+      ports:
+        - "3000:3000"
+      env:
+        GF_AUTH_ANONYMOUS_ENABLED: "true"
+        GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+
+    cadvisor:
+      kind: linux
+      image: gcr.io/cadvisor/cadvisor:latest
+      binds:
+        - /:/rootfs:ro
+        - /var/run:/var/run:ro
+        - /sys:/sys:ro
+        - /var/lib/docker/:/var/lib/docker:ro
+        - /var/run/docker.sock:/var/run/docker.sock:ro
+      ports:
+        - "8080:8080"
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r1:eth2", "r2:eth2"]
+    - endpoints: ["r2:eth3", "r3:eth2"]
+    - endpoints: ["r3:eth1", "r1:eth3"]

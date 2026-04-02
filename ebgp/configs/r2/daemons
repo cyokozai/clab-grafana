@@ -1,0 +1,3 @@
+bgpd=yes
+vtysh_enable=yes
+zebra=yes

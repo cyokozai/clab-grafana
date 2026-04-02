@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  - job_name: 'frr-bgp'
+    static_configs:
+      - targets: ['r1:9273', 'r2:9273', 'r3:9273']
